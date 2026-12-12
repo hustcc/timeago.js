@@ -16,11 +16,12 @@ export default function(number: number, index: number): [string, string] {
     ['acum %s ani', 'peste %s ani'],
   ];
 
-  if (number < 20) {
+  const lastTwoDigits = number % 100;
+  if (number < 20 || (lastTwoDigits > 0 && lastTwoDigits < 20)) {
     return langTable[index] as [string, string];
   }
 
-  // A `de` preposition must be added between the number and the adverb
-  // if the number is greater than 20.
+  // A `de` preposition must be added between the number and the noun
+  // unless its last two digits are 01 to 19.
   return [langTable[index][0].replace('%s', '%s de'), langTable[index][1].replace('%s', '%s de')];
 }

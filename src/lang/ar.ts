@@ -10,7 +10,8 @@ const timeTypes = [
 
 function formatTime(type: number, n: number): string {
   if (n < 3) return timeTypes[type][n - 1];
-  if (n >= 3 && n <= 10) return timeTypes[type][2];
+  const lastTwoDigits = n % 100;
+  if (lastTwoDigits >= 3 && lastTwoDigits <= 10) return timeTypes[type][2];
   return timeTypes[type][3];
 }
 
