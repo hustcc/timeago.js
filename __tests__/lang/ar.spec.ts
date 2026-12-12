@@ -101,4 +101,11 @@ describe('ar', () => {
     vi.setSystemTime(-1000 * 60 * 60 * 24 * 366 * 10);
     expect(format(date, 'ar')).toEqual('بعد 10 أعوام');
   });
+
+  test('uses the plural form when the last two digits are 3 to 10', () => {
+    expect(ar(103, 13)[0]).toEqual('منذ %s أعوام');
+    expect(ar(210, 7)[1]).toEqual('بعد %s أيام');
+    expect(ar(111, 13)[0]).toEqual('منذ %s عاماً');
+    expect(ar(102, 13)[0]).toEqual('منذ %s عاماً');
+  });
 });

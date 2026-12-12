@@ -101,4 +101,12 @@ describe('ro', () => {
     vi.setSystemTime(-1000 * 60 * 60 * 24 * 366 * 10);
     expect(format(date, 'ro')).toEqual('peste 10 ani');
   });
+
+  test('uses "de" only when the last two digits are not 01 to 19', () => {
+    expect(ro(101, 13)[0]).toEqual('acum %s ani');
+    expect(ro(119, 13)[0]).toEqual('acum %s ani');
+    expect(ro(100, 13)[0]).toEqual('acum %s de ani');
+    expect(ro(120, 13)[0]).toEqual('acum %s de ani');
+    expect(ro(111, 13)[1]).toEqual('peste %s ani');
+  });
 });
