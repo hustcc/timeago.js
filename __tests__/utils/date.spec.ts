@@ -45,6 +45,37 @@ describe('date', () => {
     expect(formatDiff(-9999999999999999999999, getLocale('en_US'))).toEqual('in 317097919837645 years');
   });
 
+  test('formatDiff on an exact unit boundary', () => {
+    const DAY = 24 * 3600;
+    const YEAR = 365 * DAY;
+    const MONTH = YEAR / 12;
+    const en = getLocale('en_US');
+
+    // dividing step by step left these just under the whole number
+    expect(formatDiff(3 * YEAR, en)).toEqual('3 years ago');
+    expect(formatDiff(5 * YEAR, en)).toEqual('5 years ago');
+    expect(formatDiff(10 * YEAR, en)).toEqual('10 years ago');
+    expect(formatDiff(-3 * YEAR, en)).toEqual('in 3 years');
+    expect(formatDiff(11 * MONTH, en)).toEqual('11 months ago');
+
+    for (let n = 1; n <= 200; n++) {
+      expect(formatDiff(n * YEAR, en)).toEqual(n === 1 ? '1 year ago' : `${n} years ago`);
+      expect(formatDiff(n * YEAR - 1, en)).not.toEqual(`${n} years ago`);
+    }
+    for (let n = 2; n <= 11; n++) {
+      expect(formatDiff(n * MONTH, en)).toEqual(`${n} months ago`);
+    }
+    for (let n = 2; n <= 4; n++) {
+      expect(formatDiff(n * 7 * DAY, en)).toEqual(`${n} weeks ago`);
+    }
+  });
+
+  test('diffSec / formatDiff across three years without a leap day', () => {
+    // 2021, 2022 and 2023 have no 29 February: exactly 3 * 365 days
+    const sec = diffSec('2021-01-01T00:00:00Z', '2024-01-01T00:00:00Z');
+    expect(formatDiff(sec, getLocale('en_US'))).toEqual('3 years ago');
+  });
+
   test('diffSec', () => {
     const now = new Date();
     expect(diffSec(now, now)).toBeCloseTo(0, 0);
@@ -63,13 +94,23 @@ describe('date', () => {
     expect(nextInterval(-(3600 * 24 + 3600))).toEqual(23 * 3600);
   });
 
-  test('nextInterval does not wait past the start of the next unit', () => {
-    // 4 weeks + 100s still reads "4 weeks ago". It reads "1 month ago" from
-    // 365 / 7 / 12 weeks (about 4.35), not from the 5th week, so the timer must
-    // fire at that point. It used to wait for a full week (the 5th week mark).
-    const week = 7 * 24 * 3600;
-    const month = Math.ceil(week * (365 / 7 / 12));
-    expect(nextInterval(4 * week + 100)).toEqual(month - (4 * week + 100));
+  test('nextInterval on month and year units', () => {
+    expect(nextInterval(4000000)).toEqual(2628000 * 2 - 4000000);
+    expect(nextInterval(365 * 24 * 3600)).toEqual(365 * 24 * 3600);
   });
+
+  test('nextInterval of an invalid date is a finite number', () => {
+    expect(nextInterval(NaN)).toEqual(1);
+    expect(nextInterval(Infinity)).toEqual(365 * 24 * 3600);
+  });
+  test('nextInterval does not wait past the month boundary', () => {
+    // 4 weeks + 100 seconds: refresh at the month boundary, before week 5.
+    expect(nextInterval(2419300)).toEqual(208700);
+    // Refresh after one second immediately before the boundary; at the
+    // boundary, the next label change is one month later.
+    expect(nextInterval(2627999)).toEqual(1);
+    expect(nextInterval(2628000)).toEqual(2628000);
+  });
+
 });
 
