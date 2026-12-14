@@ -127,8 +127,13 @@ export function diffSec(date: TDate, relativeDate?: TDate): number {
 export function nextInterval(diff: number): number {
   // Use the absolute diff so future times (negative diff) walk the unit
   // buckets too; otherwise the loop is skipped and the result is always 1.
+  const isFuture = diff < 0;
   diff = Math.abs(diff);
-  const unit = UNIT_SEC[unitIndex(diff)];
+  const idx = unitIndex(diff);
+  const unit = UNIT_SEC[idx];
+  // A month starts before week 5, so refresh at whichever boundary comes first.
+  let wait = unit - (diff % unit);
+  if (!isFuture) wait = Math.min(wait, (UNIT_SEC[idx + 1] ?? Infinity) - diff);
   // an invalid date gives NaN: fall back to the unit, so the timer never gets a NaN delay
-  return Math.ceil(unit - (diff % unit)) || unit;
+  return Math.ceil(wait) || unit;
 }

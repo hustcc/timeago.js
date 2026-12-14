@@ -103,5 +103,14 @@ describe('date', () => {
     expect(nextInterval(NaN)).toEqual(1);
     expect(nextInterval(Infinity)).toEqual(365 * 24 * 3600);
   });
+  test('nextInterval does not wait past the month boundary', () => {
+    // 4 weeks + 100 seconds: refresh at the month boundary, before week 5.
+    expect(nextInterval(2419300)).toEqual(208700);
+    // Refresh after one second immediately before the boundary; at the
+    // boundary, the next label change is one month later.
+    expect(nextInterval(2627999)).toEqual(1);
+    expect(nextInterval(2628000)).toEqual(2628000);
+  });
+
 });
 
