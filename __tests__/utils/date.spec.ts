@@ -43,10 +43,12 @@ describe('date', () => {
     expect([d2.getFullYear(), d2.getMonth(), d2.getDate()]).toEqual([2020, 0, 2]);
   });
 
-  test('toDate keeps a space before a negative offset', () => {
+  test('toDate keeps the offset after a space, AM/PM or GMT', () => {
     const iso = '2021-01-19T18:23:07.000Z';
     expect(toDate('2021-01-19 14:23:07 -04:00').toISOString()).toEqual(iso);
     expect(toDate('2021-01-19 14:23:07 -0400').toISOString()).toEqual(iso);
+    expect(toDate('Tue Jan 19 2021 14:23:07 GMT-0400').toISOString()).toEqual(iso);
+    expect(toDate('2021-01-19 2:23:07 PM -04:00').toISOString()).toEqual(iso);
   });
 
   test('formatDiff', () => {
