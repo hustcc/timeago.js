@@ -38,9 +38,10 @@ export function toDate(input?: Date | string | number): Date {
   let tz = '';
   const normalized = s
     .trim()
-    .replace(/([+-]\d\d):?(\d\d)$/, (_m, h, m) => {
+    // only after a time, AM/PM or GMT/UTC, so the year in `12-31-2020` isn't taken as an offset
+    .replace(/(:\d\d(?:\.\d+)?|[ap]m|GMT|UTC)\s*([+-]\d\d):?(\d\d)$/i, (_m, t, h, m) => {
       tz = ` ${h}${m}`; // -04:00 -> ' -0400'
-      return '';
+      return t;
     })
     .replace(/\.\d+/, '') // remove milliseconds
     .replace(/-/g, '/')
