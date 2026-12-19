@@ -20,5 +20,10 @@ describe('format', () => {
     expect(format(date)).toBe('just now');
     vi.useRealTimers();
   });
+
+  test('relativeDate of 0 is not treated as now', () => {
+    expect(format(0, 'en_US', { relativeDate: 0 })).toBe('just now');
+    expect(format(-60 * 1000, 'en_US', { relativeDate: 0 })).toBe('1 minute ago');
+  });
 });
 

@@ -111,7 +111,7 @@ export function formatDiff(diff: number, localeFunc: LocaleFunc): string {
  * @returns {number}
  */
 export function diffSec(date: TDate, relativeDate?: TDate): number {
-  const relDate = relativeDate ? toDate(relativeDate) : new Date();
+  const relDate = relativeDate != null ? toDate(relativeDate) : new Date();
   return (+relDate - +toDate(date)) / 1000;
 }
 
