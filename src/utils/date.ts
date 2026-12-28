@@ -36,17 +36,22 @@ export function toDate(input?: Date | string | number): Date {
   // replacement below cannot eat the offset's minus sign (which previously
   // turned `-04:00` into `/04:00` and produced an Invalid Date).
   let tz = '';
+  let ms = 0;
   const normalized = s
     .trim()
     .replace(/([+-]\d\d):?(\d\d)$/, (_m, h, m) => {
       tz = ` ${h}${m}`; // -04:00 -> ' -0400'
       return '';
     })
-    .replace(/\.\d+/, '') // remove milliseconds
+    .replace(/\.(\d+)/, (_m, f) => {
+      ms = Number(f.slice(0, 3).padEnd(3, '0'));
+      return '';
+    })
     .replace(/-/g, '/')
     .replace(/(\d)T(\d)/, '$1 $2')
     .replace(/Z/, ' UTC'); // 2017-2-5T3:57:52Z -> 2017-2-5 3:57:52UTC
-  return new Date(normalized + tz);
+  const date = new Date(normalized + tz);
+  return ms ? new Date(date.getTime() + ms) : date;
 }
 
 /**

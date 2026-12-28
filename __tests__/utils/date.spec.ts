@@ -28,10 +28,25 @@ describe('date', () => {
       '2021-01-19T18:23:07.000Z',
     );
     expect(toDate('2021-01-19T14:23:07.418-04:00').toISOString()).toEqual(
-      '2021-01-19T18:23:07.000Z',
+      '2021-01-19T18:23:07.418Z',
     );
     expect(toDate('2021-01-19T14:23:07-0530').toISOString()).toEqual(
       '2021-01-19T19:53:07.000Z',
+    );
+  });
+
+  test('toDate keeps milliseconds', () => {
+    expect(toDate('2025-01-01T00:00:00.900Z').getTime()).toEqual(
+      Date.parse('2025-01-01T00:00:00.900Z'),
+    );
+    expect(toDate('2025-01-01T00:00:00.9Z').getTime()).toEqual(
+      Date.parse('2025-01-01T00:00:00.900Z'),
+    );
+    expect(toDate('2025-01-01T00:00:00.123456Z').getTime()).toEqual(
+      Date.parse('2025-01-01T00:00:00.123Z'),
+    );
+    expect(diffSec('2025-01-01T00:00:00.900Z', '2025-01-01T00:01:00.000Z')).toBeCloseTo(
+      59.1,
     );
   });
 
