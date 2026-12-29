@@ -88,10 +88,13 @@ describe('date', () => {
     expect(nextInterval(110)).toEqual(10);
     expect(nextInterval(2 * 3600 + 100)).toEqual(3500);
     expect(nextInterval(3600 * 24 + 3600)).toEqual(23 * 3600);
-    // future times (negative diff) must use the same interval as past times
-    expect(nextInterval(-110)).toEqual(10);
-    expect(nextInterval(-(2 * 3600 + 100))).toEqual(3500);
-    expect(nextInterval(-(3600 * 24 + 3600))).toEqual(23 * 3600);
+    // Future times count down past the lower boundary.
+    expect(nextInterval(-110)).toEqual(51);
+    expect(nextInterval(-(2 * 3600 + 100))).toEqual(101);
+    expect(nextInterval(-(3600 * 24 + 3600))).toEqual(3601);
+    expect(nextInterval(-61)).toEqual(2);
+    expect(nextInterval(-3600)).toEqual(1);
+    expect(nextInterval(-60.999)).toEqual(1);
   });
 
   test('nextInterval on month and year units', () => {
@@ -102,6 +105,7 @@ describe('date', () => {
   test('nextInterval of an invalid date is a finite number', () => {
     expect(nextInterval(NaN)).toEqual(1);
     expect(nextInterval(Infinity)).toEqual(365 * 24 * 3600);
+    expect(nextInterval(-Infinity)).toEqual(365 * 24 * 3600);
   });
 });
 
