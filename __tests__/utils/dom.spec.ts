@@ -6,6 +6,7 @@ const time = createTimeNode(ms);
 
 describe('dom', () => {
   test('timer id', () => {
+    expect(getTimerId(time)).toEqual(0);
     setTimerId(time, 123);
     expect(getTimerId(time)).toEqual(123);
     expect(() => getTimerId(null as unknown as HTMLElement)).toThrow();
