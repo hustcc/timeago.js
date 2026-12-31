@@ -30,6 +30,8 @@ function unitIndex(diff: number): number {
  */
 export function toDate(input?: Date | string | number): Date {
   if (input instanceof Date) return input;
+  // Dates from other windows have a different Date constructor.
+  if (typeof input === 'object' && Object.prototype.toString.call(input) === '[object Date]') return input;
   const s = String(input ?? '');
   if (!isNaN(input as number) || /^\d+$/.test(s)) return new Date(parseInt(s));
   // Pull the trailing timezone offset off first so the global `-` -> `/`
