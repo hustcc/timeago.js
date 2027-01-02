@@ -17,6 +17,7 @@ export { default as fa } from './fa';
 export { default as fi } from './fi';
 export { default as fr } from './fr';
 export { default as gl } from './gl';
+export { default as gu_IN } from './gu_IN';
 export { default as he } from './he';
 export { default as hi_IN } from './hi_IN';
 export { default as hu } from './hu';
